@@ -65,7 +65,7 @@ input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;pad
 <button id="masuk" type="submit">Masuk</button><p id="salah" role="alert"></p></form></div>
 <nav id="nav"></nav><div class="wrap">
 <div class="head"><div><h1 id="title"></h1><div id="per"></div></div>
-<div class="right"><div class="sink"><span class="ik" aria-hidden="true"></span><span id="st"></span><button id="rl"><span class="ik" aria-hidden="true"></span>Refresh</button></div><div id="src" style="margin-top:10px"></div></div></div>
+<div class="right"><div class="sink"><span class="ik" aria-hidden="true"></span><span id="st"></span><button id="rl"><span class="ik" aria-hidden="true"></span>Refresh</button></div><div id="sk" style="margin-top:8px"></div></div></div>
 <div class="tools"><div class="sub" id="sub"></div><div><select id="xs" aria-label="Pilihan export"><option value="ini">Tab ini saja</option><option value="semua">Semua tab</option></select><button id="xp">Export PDF</button><button id="xx">Export Excel</button></div></div>
 <div id="ov"><div id="box" role="dialog" aria-modal="true"><div class="mh"><b id="mj"></b><button id="mx">Tutup &#10005;</button></div><div class="mt" id="mt"></div><div id="mb"></div></div></div>
 <div id="top"></div><main id="main"></main></div>
@@ -565,9 +565,34 @@ function apply(l,t){const a=csv(t),first=r=>(r[0]||'').trim();
 const KEY='stockTHS-0825';let S={},stored=true;
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){stored=false}
 let peran=null;
+// ---- sinkron isian antar komputer (alamat web app Google Apps Script; kosong = isian hanya di browser ini)
+const SINK_URL='https://script.google.com/macros/s/AKfycbwRw9dPXHzcrArM_BnClHt7YnXtx6Zbg5s4GH_KD5nUt1xWSMPUyoJO0YubIQ5MU6YfzA/exec';
+let sandiSesi='',pengisi='',antre={},kirimJalan=false,tunda=null;
 const bolehIsi=k=>peran==='master'||(peran==='baca'&&(k.startsWith('u|')||k.startsWith('h|')));
 // akses lihat hanya boleh menyimpan nama dan tanggal update di HPS; isian lain di browser tidak disentuh
-const save=k=>{if(!peran||(peran!=='master'&&!(k&&bolehIsi(k))))return;try{let x=S;if(peran!=='master'){x=JSON.parse(localStorage.getItem(KEY))||{};x[k]=S[k]}localStorage.setItem(KEY,JSON.stringify(x))}catch(e){stored=false}};
+const save=k=>{if(!peran||(peran!=='master'&&!(k&&bolehIsi(k))))return;try{let x=S;if(peran!=='master'){x=JSON.parse(localStorage.getItem(KEY))||{};x[k]=S[k]}localStorage.setItem(KEY,JSON.stringify(x))}catch(e){stored=false}if(k)antrekan(k)};
+const simpanAntre=()=>{try{localStorage.setItem(KEY+'-antre',JSON.stringify(antre))}catch(e){}};
+try{antre=JSON.parse(localStorage.getItem(KEY+'-antre'))||{}}catch(e){}
+function antrekan(k){if(!SINK_URL||k.startsWith('j|'))return;antre[k]=String(S[k]??'');simpanAntre();clearTimeout(tunda);tunda=setTimeout(sinkron,1200)}
+function simpanLokal(keys){try{const x=JSON.parse(localStorage.getItem(KEY))||{};keys.forEach(k=>x[k]=S[k]);localStorage.setItem(KEY,JSON.stringify(x))}catch(e){}}
+async function sinkron(){if(!SINK_URL||!peran||kirimJalan)return;kirimJalan=true;let lagi=false;
+ const kirim={};Object.keys(antre).forEach(k=>{if(bolehIsi(k))kirim[k]=antre[k]});
+ const jam=()=>new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+ const c=new AbortController(),tm=setTimeout(()=>c.abort(),30000);
+ try{// tanpa header khusus supaya diterima Apps Script
+  const res=await fetch(SINK_URL,{method:'POST',body:JSON.stringify({pw:sandiSesi,nama:pengisi,set:kirim}),signal:c.signal});
+  const j=await res.json();if(!j.ok)throw Error(j.pesan||'ditolak');
+  Object.keys(kirim).forEach(k=>{if(antre[k]===kirim[k])delete antre[k]});
+  const ubah=[];Object.entries(j.data).forEach(([k,v])=>{if(!(k in antre)&&String(S[k]??'')!==v){S[k]=v;ubah.push(k)}});
+  simpanLokal(ubah);
+  // sekali saja: isian master yang sudah ada di komputer ini dan belum ada di server ikut dikirim
+  let awal=true;try{awal=!localStorage.getItem(KEY+'-awal')}catch(e){}
+  if(awal&&peran==='master'){Object.keys(S).forEach(k=>{if(!k.startsWith('j|')&&!(k in j.data)&&String(S[k]??'')!==''){antre[k]=String(S[k]);lagi=true}});try{localStorage.setItem(KEY+'-awal','1')}catch(e){}}
+  simpanAntre();if(Object.keys(kirim).some(k=>antre[k]!==undefined&&antre[k]!==kirim[k]))lagi=true;
+  $('sk').innerHTML=`Isian tersinkron <b>${jam()}</b>`;
+  if(ubah.length){if(typing())pending=true;else render()}
+ }catch(e){$('sk').innerHTML=`<span class="err" title="${esc(e.message)}">Isian belum tersinkron</span> &middot; tersimpan di komputer ini, dicoba lagi otomatis`}
+ clearTimeout(tm);kirimJalan=false;if(lagi)setTimeout(sinkron,500)}
 let loc=-1,view='Laporan';
 const $=id=>document.getElementById(id);
 let busy=false,synced=null,sig=null,pending=false;
@@ -668,7 +693,7 @@ function dash(){const a=D.map(stat),max=Math.max(...a.map(x=>x.v))||1;
  <tfoot><tr><td>TOTAL</td>${['n','q','v','done','fis','beda','sq','sv'].map(k=>`<td class="n">${f(sum(a,x=>x[k]))}</td>`).join('')}<td></td></tr></tfoot></table>
  <h3>Nilai Stock per Lokasi</h3>${a.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><div style="width:130px">${esc(D[i].name)}</div><div style="flex:1"><div class="bar" style="width:${x.v/max*100}%"></div></div><div style="width:90px;text-align:right">${f(x.v)}</div></div>`).join('')}
  <p><button id="bk">Unduh cadangan isian</button> <label class="btn">Muat cadangan<input type="file" id="rs" accept=".json" hidden></label></p>
- <p class="note">Data stock dibaca dari Google Sheet. Qty fisik, nama dan tanggal tanda tangan tersimpan hanya di browser komputer ini.</p>`}
+ <p class="note">Data stock dibaca dari Google Sheet. ${SINK_URL?'Qty fisik, nama dan tanggal tersinkron ke semua komputer.':'Qty fisik, nama dan tanggal tanda tangan tersimpan hanya di browser komputer ini.'}</p>`}
 const kop=(l,label,judul='LAPORAN STOCK')=>`<b>PT. PERINTIS PERKASA, MEDAN<br>JL. H. ADAM MALIK NO. 11</b><h2>${judul}</h2><h3>${esc(l.period)}</h3><b>${esc(label)}</b>`;
 function laporan(l){const t=[3,4,5,6,7,8,9,10].map(i=>sum(l.rows,r=>r[i]));
  return kop(l,l.label)+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th>${['Saldo Awal','Pemasukan','Pengeluaran','Saldo Akhir','Instransit'].map(h=>`<th colspan="2">${h}</th>`).join('')}<th rowspan="2">Dus</th></tr><tr>${'<th>Qty</th><th>Jumlah</th>'.repeat(5)}</tr></thead>
@@ -717,7 +742,6 @@ function render(){
  $('nav').innerHTML=['Stock THS Adam Malik',...D.map(x=>x.name)].map((n,i)=>lihat&&!n.startsWith('BK ')?'':`<button data-go="${i-1}" class="${i-1===loc?'on':''}">${esc(n)}</button>`).join('');
  $('title').textContent=l?'Stock '+l.name:'Stock THS Adam Malik';
  $('per').textContent=l?tglBawah(l):samePeriod()?tglBawah(D[0]):'Tanggal berbeda antar sheet';
- $('src').textContent=`Sumber: Spreadsheet Stock THS Adam Malik (${l?l.rows.length:sum(D,x=>x.rows.length)} baris barang)`;
  $('sub').innerHTML=l?(lihat?['HPS']:['Laporan','Opname','HPS']).map(v=>`<button data-v="${v}" class="${v===view?'on':''}">${v}</button>`).join(''):'';
  const y=scrollY;
  $('top').innerHTML=lihat?'':ringkas();$('main').innerHTML=!l?dash():{Laporan:laporan,Opname:opname,HPS:hps}[view](l);
@@ -727,7 +751,7 @@ document.addEventListener('click',e=>{const t=e.target;
  else if(t.id==='bk'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cadangan-opname-THS.json';a.click()}});
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||!bolehIsi(t.dataset.k))return;S[t.dataset.k]=t.value;save(t.dataset.k);if(t.dataset.i!==undefined){upd(D[loc]);$('top').innerHTML=ringkas()}});
 document.addEventListener('change',async e=>{if(peran!=='master'||e.target.id!=='rs'||!e.target.files[0])return;
- try{Object.assign(S,JSON.parse(await e.target.files[0].text()));save();render()}catch(x){alert('File cadangan tidak bisa dibaca')}});
+ try{const m=JSON.parse(await e.target.files[0].text());Object.assign(S,m);save();Object.keys(m).forEach(antrekan);render()}catch(x){alert('File cadangan tidak bisa dibaca')}});
 // ---- export: satu spesifikasi dipakai untuk PDF dan Excel
 const H=(content,colSpan=1,rowSpan=1)=>({content,colSpan,rowSpan});
 const KOP=['PT. PERINTIS PERKASA, MEDAN','JL. H. ADAM MALIK NO. 11'];
@@ -905,7 +929,7 @@ $('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
  peran=perSementara;
  sendLoginNotif(namaTyped,CABANG_NAME,peran==='master'?'Bisa Edit (master)':'Hanya Lihat (baca)',pwTyped,_loc);
  $('salah').textContent='';btn.disabled=false;
- $('sandi').value='';document.body.classList.remove('terkunci');document.body.classList.toggle('baca',peran!=='master');
- render();load();setInterval(load,120000)};
+ sandiSesi=pwTyped;pengisi=namaTyped;$('sandi').value='';document.body.classList.remove('terkunci');document.body.classList.toggle('baca',peran!=='master');
+ render();load();setInterval(load,120000);if(SINK_URL){sinkron();setInterval(sinkron,20000)}};
 $('nama').focus();
 </script></body></html>
