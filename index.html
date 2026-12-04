@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Stock THS Adam Malik</title>
+<title>THS Adam Malik</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:14px Inter,'Segoe UI',Arial,sans-serif;background:#fff;color:#17191f}
 nav{display:flex;flex-wrap:wrap;gap:10px;padding:16px 28px 0;border-bottom:1px solid #e2e5ea}
@@ -29,7 +29,18 @@ button:disabled{opacity:.5;cursor:wait}
 #rl{display:flex;align-items:center;gap:18px;padding:12px 24px;font-size:16px;border-radius:12px}
 .sink.muat #rl .ik{animation:putar 1s linear infinite}#rl:disabled{opacity:.6}@keyframes putar{to{transform:rotate(360deg)}}
 .ubah{background:#ffe08a;font-weight:700}.peringatan{background:#fff7e0;border:1px solid #f0cf73;border-radius:8px;padding:10px 12px;margin:0 0 12px}
-.klik{cursor:pointer}.klik:hover,.klik:focus{border-color:#2749d6;box-shadow:0 4px 14px #2749d633}
+.klik{cursor:pointer}
+body.terkunci>nav,body.terkunci>.wrap{display:none}
+#login{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px}body.terkunci #login{display:flex}
+#login form{width:min(475px,100%);text-align:center}#login h1{font-size:28px;margin:0 0 22px}
+#login input{display:block;width:100%;height:56px;margin-bottom:16px;border:1px solid #dde1e8;border-radius:14px;background:#e8f0fd;text-align:center;font-size:20px;padding:0 52px}
+#login input:focus{outline:2px solid #17191f}
+.pw{position:relative}#mata{position:absolute;right:10px;top:9px;border:0;background:none;padding:6px;color:#666}
+#masuk{width:100%;height:55px;background:#2b4bd6;border-color:#2b4bd6;color:#fff;font-size:20px}
+#salah{color:#c62828;min-height:20px;margin:12px 0 0}
+.akun{display:flex;justify-content:flex-end;gap:10px;align-items:center;color:#6b7079;padding-top:14px}.akun button{padding:6px 12px}
+body.baca input.q{background:#f1f3f6}body.baca input[data-k]::placeholder{color:transparent}
+body.baca #bk,body.baca #rs,body.baca label.btn{display:none}.klik:hover,.klik:focus{border-color:#2749d6;box-shadow:0 4px 14px #2749d633}
 #ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}#ov.buka{display:flex}
 #box{background:#fff;border-radius:14px;width:min(1150px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:16px 20px;border-bottom:1px solid #e2e5ea}.mh b{font-size:18px}
@@ -39,7 +50,7 @@ button:disabled{opacity:.5;cursor:wait}
 main{border:1px solid #e2e5ea;border-radius:14px;padding:22px;overflow-x:auto}
 table{border-collapse:collapse;width:100%}th,td{border:1px solid #d8dce3;padding:6px 9px}th{background:#f4f6f9;text-align:center;font-weight:600}
 td.n{text-align:right;white-space:nowrap}td.c{text-align:center}tfoot td{font-weight:700;background:#f8f9fb}
-.hps th{background:#0f0}.hps tbody tr:nth-child(even){background:#cfc}.rp{display:flex;justify-content:space-between;gap:8px}
+.hps th{background:#0f0}.hps tbody tr:nth-child(even){background:#cfc}.hps td.ubah{background:#ffe08a}.rp{display:flex;justify-content:space-between;gap:8px}
 h2,h3{text-align:center;margin:6px 0}
 input{font:inherit;border:0;background:transparent;width:100%}
 input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;padding:2px 4px}input.nm{text-align:center;border-bottom:1px dotted #666}
@@ -47,8 +58,13 @@ input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;pad
 .bar{background:#2749d6;height:12px;border-radius:6px}a{color:#2749d6;cursor:pointer;font-weight:600}
 .sig{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center;margin-top:18px}.sig .sp{height:60px}
 .box td{text-align:center;width:25%}.box .sp td{height:80px}.note{color:#6b7079;font-size:12px}
-</style></head><body>
+</style></head><body class="terkunci">
+<div id="login"><form id="fl" autocomplete="off"><h1>THS Adam Malik</h1>
+<input id="nama" placeholder="Nama" aria-label="Nama" required>
+<div class="pw"><input id="sandi" type="password" placeholder="Password" aria-label="Password" required><button type="button" id="mata" aria-label="Tampilkan password"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<button id="masuk" type="submit">Masuk</button><p id="salah" role="alert"></p></form></div>
 <nav id="nav"></nav><div class="wrap">
+<div class="akun"><span id="siapa"></span><button id="keluar">Keluar</button></div>
 <div class="head"><div><h1 id="title"></h1><div id="per"></div></div>
 <div class="right"><div class="sink"><span class="ik" aria-hidden="true"></span><span id="st"></span><button id="rl"><span class="ik" aria-hidden="true"></span>Refresh</button></div><div id="src" style="margin-top:10px"></div></div></div>
 <div class="tools"><div class="sub" id="sub"></div><div><button id="xp">Export PDF</button><button id="xx">Export Excel</button></div></div>
@@ -549,7 +565,8 @@ function apply(l,t){const a=csv(t),first=r=>(r[0]||'').trim();
  l.warn=[3,4,5,6,7,8,9,10].some(i=>sum(rows,r=>r[i])!==num(g[i+1]))}
 const KEY='stockTHS-0825';let S={},stored=true;
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){stored=false}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){stored=false}};
+let peran=null;
+const save=()=>{if(peran!=='master')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){stored=false}};
 let loc=-1,view='Laporan';
 const $=id=>document.getElementById(id);
 let busy=false,synced=null,sig=null,pending=false;
@@ -564,7 +581,6 @@ async function load(){if(busy)return;busy=true;$('rl').disabled=true;$('rl').par
    if(!res.ok)throw Error('HTTP '+res.status);apply(l,await res.text())
   }catch(e){bad.push(l.name+' ('+e.message+')')}finally{clearTimeout(tm)}}));
  await muatDS;
- terapkan();
  busy=false;$('rl').disabled=false;$('rl').parentElement.classList.remove('muat');
  const tgl=d=>d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+', '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
  if(!bad.length)synced=new Date();
@@ -579,18 +595,16 @@ const f=n=>n===0?'-':Math.round(n).toLocaleString('id-ID');
 const sum=(a,g)=>a.reduce((t,x)=>t+g(x),0);
 const qty=(l,r)=>{const v=S[qk(l,r[0])];return v===undefined||v===''?null:Number(v)};
 const price=r=>r[3]?r[4]/r[3]:0;
-// Harga mengikuti sheet "Data Stock" hanya bila tanggalnya (sel paling atas) lebih baru dari tanggal bawah sheet lokasi
+// Harga Data Stock HANYA untuk HPS, dan hanya bila tanggalnya (sel paling atas) lebih baru dari tanggal bawah sheet lokasi.
+// Laporan, Opname, Serah Terima dan ringkasan selalu memakai angka sheet lokasi.
 const GID_DS=1102792718;let DS=new Map(),DSTGL=null,dsOk=false;
 const hargaLap=r=>r[9]?r[10]/r[9]:price(r);
-const harga=r=>r.p??hargaLap(r);
-const berubah=r=>r.p!==undefined;
+const harga=hargaLap;
 const tglLoc=l=>{const m=l.period.match(/s\/d (\d{2})-(\w{3})-(\d{4})$/);return m?new Date(+m[3],BLN.indexOf(m[2]),+m[1]):null};
 const fmtTgl=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear():'-';
 const dsBaru=l=>!!(DSTGL&&tglLoc(l)&&DSTGL>tglLoc(l));
-function terapkan(){D.forEach(l=>{l.asli??=l.rows;const baru=dsBaru(l);
- l.rows=l.asli.map(r=>{const p=DS.get(r[0]),lama=hargaLap(r);if(!baru||p===undefined||Math.round(p)===Math.round(lama))return r;
-  const n=r.slice();[[3,4],[5,6],[7,8],[9,10]].forEach(([q,j])=>n[j]=r[q]*p);n.p=p;n.lama=lama;return n})})}
-const catatan=l=>{const n=l.rows.filter(berubah).length;return n?`  (${n} harga diperbarui sesuai Data Stock ${fmtTgl(DSTGL)})`:''};
+const berubahHps=(l,r)=>dsBaru(l)&&DS.has(r[0])&&Math.round(DS.get(r[0]))!==Math.round(hargaLap(r));
+const catatanHps=l=>{const n=l.rows.filter(r=>berubahHps(l,r)).length;return n?`${n} harga diperbarui sesuai Data Stock ${fmtTgl(DSTGL)}`:''};
 function bacaDS(t){const m=new Map(),a=csv(t);let tgl=null;
  for(const r of a.slice(0,5)){const x=r.map(c=>c.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)).find(Boolean);
   if(x){const d=new Date(+x[3],x[2]-1,+x[1]);if(d.getMonth()===x[2]-1){tgl=d;break}}}
@@ -598,11 +612,11 @@ function bacaDS(t){const m=new Map(),a=csv(t);let tgl=null;
   const kode=(r[1]||'').trim(),p=num(r[7]);if(kode&&p>0)m.set(kode,p)}
  if(m.size<50)throw Error('susunan Data Stock tidak dikenali');if(!tgl)throw Error('tanggal Data Stock tidak ditemukan');DSTGL=tgl;return m}
 const tipe=x=>S['ty|'+x[0]]??x[4];
-const hargaHps=(l,x)=>{const r=l.rows.find(r=>r[0]===x[0]);return r?harga(r):x[3]};
-const tanda=r=>berubah(r)?` class="n ubah" title="Harga di sheet: ${f(r.lama)}"`:' class="n"';
-function infoHarga(l){if(!dsOk)return`<p class="noprint peringatan">Sheet "Data Stock" belum terbaca. Harga memakai ${DSTGL?'data terakhir':'angka dari sheet lokasi'}.</p>`;
- const u=l.rows.filter(berubah),t=l.rows.filter(r=>!DS.has(r[0])),b=dsBaru(l);
- return`<div class="noprint peringatan">Data Stock <b>${fmtTgl(DSTGL)}</b> ${b?'lebih baru':'tidak lebih baru'} dari sheet ini (${fmtTgl(tglLoc(l))}), harga mengikuti <b>${b?'Data Stock':'sheet lokasi'}</b>.${b?(u.length?`<br><b>Harga berubah (${u.length} barang):</b><br>${u.map(r=>`${esc(r[0])} ${esc(r[1])}: ${f(r.lama)} &rarr; ${f(r.p)}`).join('<br>')}`:' Tidak ada harga yang berbeda.'):''}${b&&t.length?`<br>Tidak ada di Data Stock (harga dari sheet): ${t.map(r=>esc(r[0])).join(', ')}`:''}</div>`}
+const hargaHps=(l,x)=>{if(dsBaru(l)&&DS.has(x[0]))return DS.get(x[0]);const r=l.rows.find(r=>r[0]===x[0]);return r?hargaLap(r):x[3]};
+const tanda=r=>' class="n"';
+function infoHarga(l){if(!dsOk)return`<p class="noprint peringatan">Sheet "Data Stock" belum terbaca. Harga HPS memakai ${DSTGL?'data terakhir':'angka dari sheet lokasi'}.</p>`;
+ const u=l.rows.filter(r=>berubahHps(l,r)),t=l.rows.filter(r=>!DS.has(r[0])),b=dsBaru(l);
+ return`<div class="noprint peringatan">Data Stock <b>${fmtTgl(DSTGL)}</b> ${b?'lebih baru':'tidak lebih baru'} dari sheet ini (${fmtTgl(tglLoc(l))}), harga HPS mengikuti <b>${b?'Data Stock':'sheet lokasi'}</b>.${b?(u.length?`<br><b>Harga berubah (${u.length} barang):</b><br>${u.map(r=>`${esc(r[0])} ${esc(r[1])}: ${f(hargaLap(r))} &rarr; ${f(DS.get(r[0]))}`).join('<br>')}`:' Tidak ada harga yang berbeda.'):''}${b&&t.length?`<br>Tidak ada di Data Stock (harga dari sheet): ${t.map(r=>esc(r[0])).join(', ')}`:''}</div>`}
 function stat(l){const done=l.rows.filter(r=>qty(l,r)!==null);const d=done.map(r=>[qty(l,r)-r[3],harga(r)]);
  const beda=d.filter(x=>x[0]!==0).length;
  return{n:l.rows.length,q:sum(l.rows,r=>r[9]),v:sum(l.rows,r=>r[10]),done:done.length,fis:sum(done,r=>qty(l,r)),beda,
@@ -656,8 +670,8 @@ function dash(){const a=D.map(stat),max=Math.max(...a.map(x=>x.v))||1;
  <p class="note">Data stock dibaca dari Google Sheet. Qty fisik, nama dan tanggal tanda tangan tersimpan hanya di browser komputer ini.</p>`}
 const kop=(l,label,judul='LAPORAN STOCK')=>`<b>PT. PERINTIS PERKASA, MEDAN<br>JL. H. ADAM MALIK NO. 11</b><h2>${judul}</h2><h3>${esc(l.period)}</h3><b>${esc(label)}</b>`;
 function laporan(l){const t=[3,4,5,6,7,8,9,10].map(i=>sum(l.rows,r=>r[i]));
- return infoHarga(l)+kop(l,l.label+catatan(l))+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th>${['Saldo Awal','Pemasukan','Pengeluaran','Saldo Akhir','Instransit'].map(h=>`<th colspan="2">${h}</th>`).join('')}<th rowspan="2">Dus</th></tr><tr>${'<th>Qty</th><th>Jumlah</th>'.repeat(5)}</tr></thead>
- <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>${r.slice(3,11).map((v,k)=>`<td class="n${berubah(r)&&k%2?' ubah':''}">${f(v)}</td>`).join('')}<td></td><td></td><td class="n">${r[9]} Packing</td></tr>`).join('')}</tbody>
+ return kop(l,l.label)+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th>${['Saldo Awal','Pemasukan','Pengeluaran','Saldo Akhir','Instransit'].map(h=>`<th colspan="2">${h}</th>`).join('')}<th rowspan="2">Dus</th></tr><tr>${'<th>Qty</th><th>Jumlah</th>'.repeat(5)}</tr></thead>
+ <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td>${r.slice(3,11).map(v=>`<td class="n">${f(v)}</td>`).join('')}<td></td><td></td><td class="n">${r[9]} Packing</td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td>${t.map(v=>`<td class="n">${f(v)}</td>`).join('')}<td></td><td></td><td class="n">${t[6]} Packing</td></tr></tfoot></table>`}
 const TUTUP={so:'Demikian Berita Acara Stock Opname ini dibuat berdasarkan hasil pemeriksaan fisik dengan keadaan yang sebenarnya, untuk dipergunakan sebagaimana mestinya.',
  st:'Demikian Berita Acara Serah Terima ini dibuat dengan sebenarnya. Barang tersebut di atas telah diserahkan dan diterima sesuai jumlah dan kondisi yang tercantum, dan sejak tanggal serah terima menjadi tanggung jawab pihak penerima, untuk dipergunakan sebagaimana mestinya.'};
@@ -676,7 +690,7 @@ function serah(l){const sg=([h,role])=>`<div>${h}<div class="sp"></div>${field('
  <div class="sig">${SIGN_ST.map(sg).join('')}</div>`}
 function opname(l){if(jenis(l)==='st')return serah(l);const x=stat(l);
  const sg=(h,role)=>`<div>${h||'&nbsp;'}<div class="sp"></div>${field('n|'+l.name+'|'+role+pk(l),'ketik nama')}<div>(${role})</div></div>`;
- return pilih(l)+infoHarga(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA STOCK OPNAME')+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th><th colspan="3">Saldo Awal</th><th colspan="2">Hasil Opname</th></tr><tr><th>Qty</th><th>Harga Satuan</th><th>Jumlah</th><th>Qty</th><th>Selisih</th></tr></thead>
+ return pilih(l)+kop(l,l.name.startsWith('BK')?l.name:l.label,'BERITA ACARA STOCK OPNAME')+`<table><thead><tr><th rowspan="2">No.</th><th rowspan="2">Kode Barang</th><th rowspan="2">Nama Barang</th><th rowspan="2">Unit</th><th colspan="3">Saldo Awal</th><th colspan="2">Hasil Opname</th></tr><tr><th>Qty</th><th>Harga Satuan</th><th>Jumlah</th><th>Qty</th><th>Selisih</th></tr></thead>
  <tbody>${l.rows.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td class="n">${f(r[3])}</td><td${tanda(r)}>${f(harga(r))}</td><td class="n">${f(r[3]*harga(r))}</td><td style="width:80px"><input type="number" min="0" step="1" class="q" data-k="${esc(qk(l,r[0]))}" data-i="${i}" value="${esc(S[qk(l,r[0])])}"></td><td class="n" id="s${i}"></td></tr>`).join('')}</tbody>
  <tfoot><tr><td colspan="4" class="c">Grand Total:</td><td class="n">${f(sum(l.rows,r=>r[3]))}</td><td class="n">${f(sum(l.rows,harga))}</td><td class="n">${f(sum(l.rows,r=>r[3]*harga(r)))}</td><td class="n" id="tq"></td><td class="n" id="ts"></td></tr></tfoot></table>
  <p class="note">Isi kolom kuning dengan hasil hitung fisik. Selisih = fisik - sistem (minus berarti kurang).</p>
@@ -687,9 +701,9 @@ function upd(l){if(jenis(l)==='st'){const a=stData(l);a.forEach((x,i)=>{const c=
   const isi=a.filter(x=>x.q!==null);$('tq').textContent=isi.length?f(sum(isi,x=>x.q)):'';$('ts').textContent=isi.length?f(sum(isi,x=>x.d)):'';return}l.rows.forEach((r,i)=>{const q=qty(l,r),c=$('s'+i);if(!c)return;const d=q===null?null:q-r[3];c.textContent=d===null?'':f(d);c.className='n'+(d<0?' minus':d>0?' plus':'')});
  const x=stat(l);$('tq').textContent=x.done?f(x.fis):'';$('ts').textContent=x.done?f(x.sq):''}
 function hps(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
- const tb=(title,rows)=>rows.length?`<h2>${title}</h2><table class="hps"><thead><tr>${['No','Part Number','Part Name','Qty','Price','Type'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td><div class="rp"><span>Rp</span><span>${f(hargaHps(l,r))}</span></div></td><td style="min-width:190px"><input data-k="ty|${esc(r[0])}" value="${esc(tipe(r))}" placeholder="ketik type"></td></tr>`).join('')}</tbody></table>`:'';
+ const tb=(title,rows)=>rows.length?`<h2>${title}</h2><table class="hps"><thead><tr>${['No','Part Number','Part Name','Qty','Price','Type'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td${l.rows.some(y=>y[0]===r[0]&&berubahHps(l,y))?' class="ubah"':''}><div class="rp"><span>Rp</span><span>${f(hargaHps(l,r))}</span></div></td><td style="min-width:190px"><input data-k="ty|${esc(r[0])}" value="${esc(tipe(r))}" placeholder="ketik type"></td></tr>`).join('')}</tbody></table>`:'';
  const R=['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'];
- return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${r}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td>${field('h|'+l.name+'|'+r+pk(l),'ketik nama')}</td>`).join('')}</tr></table><div style="margin-left:auto;width:240px">${field('u|'+l.name+pk(l),'Update : tanggal ...')}</div>`}
+ return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${r}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td>${field('h|'+l.name+'|'+r+pk(l),'ketik nama')}</td>`).join('')}</tr></table><div style="margin-left:auto;width:240px">${field('u|'+l.name+pk(l),'Update : tanggal ...')}</div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
 const samePeriod=()=>D.every(l=>l.period===D[0].period);
 // judul halaman hanya menampilkan tanggal paling bawah (dd/mm/yyyy); laporan tetap memakai periode lengkap
 const tglBawah=l=>{const m=l.period.match(/s\/d (\d{2}-\w{3}-\d{4})$/);return m?'Per: '+m[1]:l.period};
@@ -702,12 +716,12 @@ function render(){
  $('sub').innerHTML=l?['Laporan','Opname','HPS'].map(v=>`<button data-v="${v}" class="${v===view?'on':''}">${v}</button>`).join(''):'';
  const y=scrollY;
  $('top').innerHTML=ringkas();$('main').innerHTML=!l?dash():{Laporan:laporan,Opname:opname,HPS:hps}[view](l);
- if(l&&view==='Opname')upd(l);if(pop)isiPop();scrollTo(0,y)}
+ if(l&&view==='Opname')upd(l);kunci();if(pop)isiPop();scrollTo(0,y)}
 document.addEventListener('click',e=>{const t=e.target;
  if(t.dataset.go!==undefined){loc=Number(t.dataset.go);render()}else if(t.dataset.j){S['j|'+D[loc].name+pk(D[loc])]=t.dataset.j;save();render()}else if(t.dataset.v){view=t.dataset.v;render()}else if(t.id==='rl')load();else if(t.id==='xp')run(t,exportPDF);else if(t.id==='xx')run(t,exportExcel);
  else if(t.id==='bk'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cadangan-opname-THS.json';a.click()}});
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k)return;S[t.dataset.k]=t.value;save();if(t.dataset.i!==undefined){upd(D[loc]);$('top').innerHTML=ringkas()}});
-document.addEventListener('change',async e=>{if(e.target.id!=='rs'||!e.target.files[0])return;
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||peran!=='master')return;S[t.dataset.k]=t.value;save();if(t.dataset.i!==undefined){upd(D[loc]);$('top').innerHTML=ringkas()}});
+document.addEventListener('change',async e=>{if(peran!=='master'||e.target.id!=='rs'||!e.target.files[0])return;
  try{Object.assign(S,JSON.parse(await e.target.files[0].text()));save();render()}catch(x){alert('File cadangan tidak bisa dibaca')}});
 // ---- export: satu spesifikasi dipakai untuk PDF dan Excel
 const H=(content,colSpan=1,rowSpan=1)=>({content,colSpan,rowSpan});
@@ -718,7 +732,7 @@ function specDash(){const a=D.map(stat);const keys=['n','q','v','done','fis','be
  blocks:[{head:[['Lokasi','Jumlah Item','Qty Sistem','Nilai Stock (Rp)','Item Dihitung','Qty Fisik','Item Selisih','Qty Selisih','Nilai Selisih (Rp)','Status Opname']],
   body:a.map((x,i)=>[samePeriod()?D[i].name:D[i].name+' ('+D[i].period+')',...keys.map(k=>x[k]),x.status]),foot:['TOTAL',...keys.map(k=>sum(a,x=>x[k])),'']}]}}
 function specLaporan(l){const t=[3,4,5,6,7,8,9,10].map(i=>sum(l.rows,r=>r[i]));
- return{sheet:'Laporan',land:true,title:['LAPORAN STOCK',l.period],label:l.label+catatan(l),widths:[5,19,34,6,7,13,7,11,7,11,7,13,7,10,13],
+ return{sheet:'Laporan',land:true,title:['LAPORAN STOCK',l.period],label:l.label,widths:[5,19,34,6,7,13,7,11,7,11,7,13,7,10,13],
  blocks:[{head:[[H('No.',1,2),H('Kode Barang',1,2),H('Nama Barang',1,2),H('Unit',1,2),H('Saldo Awal',2),H('Pemasukan',2),H('Pengeluaran',2),H('Saldo Akhir',2),H('Instransit',2),H('Dus',1,2)],['Qty','Jumlah','Qty','Jumlah','Qty','Jumlah','Qty','Jumlah','Qty','Jumlah']],
   body:l.rows.map((r,i)=>[i+1,r[0],r[1],r[2],...r.slice(3,11),'','',r[9]+' Packing']),foot:[H('Grand Total:',4),...t,'','',t[6]+' Packing']}]}}
 function specSerah(l){const a=stData(l),isi=a.filter(x=>x.q!==null),alasan=val('stx|'+l.name+pk(l));
@@ -731,7 +745,7 @@ function specSerah(l){const a=stData(l),isi=a.filter(x=>x.q!==null),alasan=val('
  signs:[SIGN_ST.map(([head,role])=>({head,role,name:val('stn|'+l.name+'|'+role+pk(l))}))]}}
 function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
  const sg=(head,role)=>({head,role,name:val('n|'+l.name+'|'+role+pk(l))});
- return{sheet:'Opname',land:false,title:['BERITA ACARA STOCK OPNAME',l.period],label:(l.name.startsWith('BK')?l.name:l.label)+catatan(l),widths:[5,19,34,6,7,13,14,8,9],
+ return{sheet:'Opname',land:false,title:['BERITA ACARA STOCK OPNAME',l.period],label:l.name.startsWith('BK')?l.name:l.label,widths:[5,19,34,6,7,13,14,8,9],
  blocks:[{head:[[H('No.',1,2),H('Kode Barang',1,2),H('Nama Barang',1,2),H('Unit',1,2),H('Saldo Awal',3),H('Hasil Opname',2)],['Qty','Harga Satuan','Jumlah','Qty','Selisih']],
   body:l.rows.map((r,i)=>{const q=qty(l,r);return[i+1,r[0],r[1],r[2],r[3],harga(r),r[3]*harga(r),q===null?'':q,q===null?'':q-r[3]]}),
   foot:[H('Grand Total:',4),sum(l.rows,r=>r[3]),sum(l.rows,harga),sum(l.rows,r=>r[3]*harga(r)),x.done?x.fis:'',x.done?x.sq:'']}],
@@ -740,7 +754,7 @@ function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
  signs:[[sg('Diaudit Oleh :','Internal Audit'),sg('Diketahui Oleh :','Kepala Bengkel'),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')],[sg('Diperiksa Oleh :','Warehouse Material'),sg('','Warehouse Sparepart'),null,sg('','Koordinator HPS')]]}}
 function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const bl=(caption,rows)=>({caption,green:true,head:[['No','Part Number','Part Name','Qty','Price','Type']],body:rows.map((r,i)=>[i+1,r[0],r[1],r[2],hargaHps(l,r),tipe(r)])});
- return{sheet:'HPS',land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
+ return{sheet:'HPS',catatan:catatanHps(l),land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
  blocks:[bl('STOCK PART '+t,l.part),...(l.bahan.length?[bl('STOCK BAHAN '+t,l.bahan)]:[])],boxed:true,cols:[[1,2],[3,3],[4,5],[6,6]],
  signs:[['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].map(r=>({head:r,name:val('h|'+l.name+'|'+r+pk(l))}))],
  after:val('u|'+l.name+pk(l))||'Update : ......................... 2026'}}
@@ -771,7 +785,7 @@ function exportPDF(){const sp=loc<0?specDash():{Laporan:specLaporan,Opname:specO
   text(sp.date,W-M,8,false,'right');y+=6;
   sp.signs.forEach(row=>{need(28);const y0=y;row.forEach((s,i)=>{if(!s)return;const[a,b]=span(sp.cols[i]),m=(a+b)/2;y=y0;text(s.head,m,8,false,'center');y=y0+18;text('( '+(s.name||'......................')+' )',m,8,false,'center');y+=4;text(s.role,m,8,false,'center')});y=y0+29})}
  if(sp.boxed){need(36);sp.signs[0].forEach((s,i)=>{const[a,b]=span(sp.cols[i]),y0=y;doc.setLineWidth(.15);doc.rect(a,y0,b-a,6);doc.rect(a,y0+6,b-a,18);doc.rect(a,y0+24,b-a,6);
-   y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right')}
+   y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right');if(sp.catatan){y+=4;text(sp.catatan,W-M,7.5,false,'right')}}
  download(doc.output('arraybuffer'),fileName('pdf'),'application/pdf')}
 function addSheet(wb,sp,name){
  const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:sp.land?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:0,footer:0}}});
@@ -802,12 +816,24 @@ function addSheet(wb,sp,name){
  if(sp.note){put(r,1,n,sp.note,{wrap:true});ws.getRow(r).height=sp.sheet==='SerahTerima'?80:30;r+=2;put(r,g(2)[0],n,sp.date,{align:'center'});r+=2;
   sp.signs.forEach(row=>{row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,b,s.head,{align:'center'});put(r+4,a,b,'( '+(s.name||'.........................')+' )',{align:'center'});put(r+5,a,b,s.role,{align:'center'})});r+=8})}
  if(sp.boxed){sp.signs[0].forEach((s,i)=>{const[a,b]=g(i);put(r,a,b,s.head,{box:true,bold:true,align:'center'});put(r+1,a,b,null,{box:true,r2:r+4});put(r+5,a,b,s.name||null,{box:true,bold:true,align:'center'})});
-  put(r+6,5,n,sp.after,{align:'right'})}}
+  put(r+6,5,n,sp.after,{align:'right'});if(sp.catatan)put(r+7,3,n,sp.catatan,{align:'right'})}}
 async function exportExcel(){const wb=new ExcelJS.Workbook();
  const nm=(l,v)=>(l.name+' - '+v).replace('Display Adam Malik','Display AdamMalik').slice(0,31);
  const add=l=>[specLaporan,specOpname,specHPS].forEach(fn=>{const sp=fn(l);addSheet(wb,sp,nm(l,sp.sheet))});
  if(loc<0){addSheet(wb,specDash(),'Stock THS Adam Malik');D.forEach(add)}else add(D[loc]);
  download(await wb.xlsx.writeBuffer(),fileName('xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 
-render();load();setInterval(load,120000);
+// ---- login. Password disimpan sebagai sidik (hash), bukan teks asli
+const SANDI={'b5882c79f5b9928cad389b876af3eaa95737961538cd5b40069f80ab62e666d8':'master','a23cff797dba6da4bb4797724c306c2dc6b3a97198e3d8df501506eef83e94fe':'baca'};
+function kunci(){if(peran==='master')return;$('main').querySelectorAll('input[data-k],textarea').forEach(x=>x.readOnly=true)}
+$('mata').onclick=()=>{$('sandi').type=$('sandi').type==='password'?'text':'password'};
+$('keluar').onclick=()=>location.reload();
+$('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
+ try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ths-adam-malik:'+$('sandi').value)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(!SANDI[h]){$('salah').textContent='Password salah';$('sandi').select();return}
+  peran=SANDI[h]}catch(x){$('salah').textContent='Browser ini tidak mendukung login. Buka dengan Chrome atau Edge.';return}
+ $('sandi').value='';document.body.classList.remove('terkunci');document.body.classList.toggle('baca',peran!=='master');
+ $('siapa').textContent=$('nama').value.trim()+(peran==='master'?' · Bisa isi dan edit':' · Hanya lihat laporan');
+ render();load();setInterval(load,120000)};
+$('nama').focus();
 </script></body></html>
