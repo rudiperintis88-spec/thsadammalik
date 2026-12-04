@@ -64,7 +64,6 @@ input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;pad
 <div class="pw"><input id="sandi" type="password" placeholder="Password" aria-label="Password" required><button type="button" id="mata" aria-label="Tampilkan password"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <button id="masuk" type="submit">Masuk</button><p id="salah" role="alert"></p></form></div>
 <nav id="nav"></nav><div class="wrap">
-<div class="akun"><button id="keluar">Keluar</button></div>
 <div class="head"><div><h1 id="title"></h1><div id="per"></div></div>
 <div class="right"><div class="sink"><span class="ik" aria-hidden="true"></span><span id="st"></span><button id="rl"><span class="ik" aria-hidden="true"></span>Refresh</button></div><div id="src" style="margin-top:10px"></div></div></div>
 <div class="tools"><div class="sub" id="sub"></div><div><select id="xs" aria-label="Pilihan export"><option value="ini">Tab ini saja</option><option value="semua">Semua tab</option></select><button id="xp">Export PDF</button><button id="xx">Export Excel</button></div></div>
@@ -760,7 +759,7 @@ function specOpname(l){if(jenis(l)==='st')return specSerah(l);const x=stat(l);
  signs:[[sg('Diaudit Oleh :','Internal Audit'),sg('Diketahui Oleh :','Kepala Bengkel'),sg('','Administrasi Head'),sg('Diterima Oleh :','Petugas THS')],[sg('Diperiksa Oleh :','Warehouse Material'),sg('','Warehouse Sparepart'),null,sg('','Koordinator HPS')]]}}
 function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const bl=(caption,rows)=>({caption,green:true,head:[['No','Part Number','Part Name','Qty','Price','Type']],body:rows.map((r,i)=>[i+1,r[0],r[1],r[2],hargaHps(l,r),tipe(r)])});
- return{sheet:'HPS',catatan:catatanHps(l),land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
+ return{sheet:'HPS',land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
  blocks:[bl('STOCK PART '+t,l.part),...(l.bahan.length?[bl('STOCK BAHAN '+t,l.bahan)]:[])],boxed:true,cols:[[1,2],[3,3],[4,5],[6,6]],
  signs:[['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].map(r=>({head:r,name:val('h|'+l.name+'|'+r+pk(l))}))],
  after:'Update : '+(tglUpd(l)||'......................... 2026')}}
@@ -801,7 +800,7 @@ function halaman(doc,sp){
   text(sp.date,W-M,8,false,'right');y+=6;
   sp.signs.forEach(row=>{need(28);const y0=y;row.forEach((s,i)=>{if(!s)return;const[a,b]=span(sp.cols[i]),m=(a+b)/2;y=y0;text(s.head,m,8,false,'center');y=y0+18;text('( '+(s.name||'......................')+' )',m,8,false,'center');y+=4;text(s.role,m,8,false,'center')});y=y0+29})}
  if(sp.boxed){need(36);sp.signs[0].forEach((s,i)=>{const[a,b]=span(sp.cols[i]),y0=y;doc.setLineWidth(.15);doc.rect(a,y0,b-a,6);doc.rect(a,y0+6,b-a,18);doc.rect(a,y0+24,b-a,6);
-   y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right');if(sp.catatan){y+=4;text(sp.catatan,W-M,7.5,false,'right')}}}
+   y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right')}}
 function addSheet(wb,sp,name){
  const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:sp.land?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:0,footer:0}}});
  const n=sp.widths.length;sp.widths.forEach((w,i)=>ws.getColumn(i+1).width=w);
@@ -831,7 +830,7 @@ function addSheet(wb,sp,name){
  if(sp.note){put(r,1,n,sp.note,{wrap:true});ws.getRow(r).height=sp.sheet==='SerahTerima'?80:30;r+=2;put(r,g(2)[0],n,sp.date,{align:'center'});r+=2;
   sp.signs.forEach(row=>{row.forEach((s,i)=>{if(!s)return;const[a,b]=g(i);if(s.head)put(r,a,b,s.head,{align:'center'});put(r+4,a,b,'( '+(s.name||'.........................')+' )',{align:'center'});put(r+5,a,b,s.role,{align:'center'})});r+=8})}
  if(sp.boxed){sp.signs[0].forEach((s,i)=>{const[a,b]=g(i);put(r,a,b,s.head,{box:true,bold:true,align:'center'});put(r+1,a,b,null,{box:true,r2:r+4});put(r+5,a,b,s.name||null,{box:true,bold:true,align:'center'})});
-  put(r+6,5,n,sp.after,{align:'right'});if(sp.catatan)put(r+7,3,n,sp.catatan,{align:'right'})}}
+  put(r+6,5,n,sp.after,{align:'right'})}}
 async function exportExcel(){const wb=new ExcelJS.Workbook();
  daftar().forEach(([sp,n])=>addSheet(wb,sp,n));
  download(await wb.xlsx.writeBuffer(),fileName('xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
@@ -840,7 +839,6 @@ async function exportExcel(){const wb=new ExcelJS.Workbook();
 const SANDI={'b5882c79f5b9928cad389b876af3eaa95737961538cd5b40069f80ab62e666d8':'master','a23cff797dba6da4bb4797724c306c2dc6b3a97198e3d8df501506eef83e94fe':'baca'};
 function kunci(){if(peran==='master')return;$('main').querySelectorAll('input[data-k],textarea').forEach(x=>x.readOnly=!bolehIsi(x.dataset.k||''))}
 $('mata').onclick=()=>{$('sandi').type=$('sandi').type==='password'?'text':'password'};
-$('keluar').onclick=()=>location.reload();
 $('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
  try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ths-adam-malik:'+$('sandi').value)))].map(b=>b.toString(16).padStart(2,'0')).join('');
   if(!SANDI[h]){$('salah').textContent='Password salah';$('sandi').select();return}
