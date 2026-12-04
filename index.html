@@ -566,8 +566,8 @@ function apply(l,t){const a=csv(t),first=r=>(r[0]||'').trim();
 const KEY='stockTHS-0825';let S={},stored=true;
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){stored=false}
 let peran=null;
-const bolehIsi=k=>peran==='master'||(peran==='baca'&&k.startsWith('u|'));
-// akses lihat hanya boleh menyimpan tanggal update HPS; isian lain di browser tidak disentuh
+const bolehIsi=k=>peran==='master'||(peran==='baca'&&(k.startsWith('u|')||k.startsWith('h|')));
+// akses lihat hanya boleh menyimpan nama dan tanggal update di HPS; isian lain di browser tidak disentuh
 const save=k=>{if(!peran||(peran!=='master'&&!(k&&bolehIsi(k))))return;try{let x=S;if(peran!=='master'){x=JSON.parse(localStorage.getItem(KEY))||{};x[k]=S[k]}localStorage.setItem(KEY,JSON.stringify(x))}catch(e){stored=false}};
 let loc=-1,view='Laporan';
 const $=id=>document.getElementById(id);
@@ -705,19 +705,23 @@ function upd(l){if(jenis(l)==='st'){const a=stData(l);a.forEach((x,i)=>{const c=
 function hps(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const tb=(title,rows)=>rows.length?`<h2>${title}</h2><table class="hps"><thead><tr>${['No','Part Number','Part Name','Qty','Price','Type'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td${l.rows.some(y=>y[0]===r[0]&&berubahHps(l,y))?' class="ubah"':''}><div class="rp"><span>Rp</span><span>${f(hargaHps(l,r))}</span></div></td><td style="min-width:190px"><input data-k="ty|${esc(r[0])}" value="${esc(tipe(r))}" placeholder="ketik type"></td></tr>`).join('')}</tbody></table>`:'';
  const R=['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'];
- return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${r}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td>${field('h|'+l.name+'|'+r+pk(l),'ketik nama')}</td>`).join('')}</tr></table><div style="margin-left:auto;width:240px">${field('u|'+l.name+pk(l),'Update : tanggal ...','nm upd')}</div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
+ return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${r}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td>${field('h|'+l.name+'|'+r+pk(l),'ketik nama','nm upd')}</td>`).join('')}</tr></table><div style="margin-left:auto;width:240px;display:flex;align-items:center;gap:6px"><span style="white-space:nowrap">Update :</span><input class="nm upd" data-k="${esc('u|'+l.name+pk(l))}" value="${esc(tglUpd(l))}" placeholder="ketik tanggal" aria-label="Tanggal update" style="flex:1;min-width:0"></div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
+const tglUpd=l=>String(S['u|'+l.name+pk(l)]||'').replace(/^\s*update\s*:?\s*/i,'');
 const samePeriod=()=>D.every(l=>l.period===D[0].period);
 // judul halaman hanya menampilkan tanggal paling bawah (dd/mm/yyyy); laporan tetap memakai periode lengkap
 const tglBawah=l=>{const m=l.period.match(/s\/d (\d{2}-\w{3}-\d{4})$/);return m?'Per: '+m[1]:l.period};
 function render(){
+ // akses lihat: hanya HPS mobil BK
+ const lihat=peran==='baca';
+ if(lihat){if(!D[loc]||!D[loc].name.startsWith('BK'))loc=D.findIndex(x=>x.name.startsWith('BK'));view='HPS'}
  const l=D[loc];
- $('nav').innerHTML=['Stock THS Adam Malik',...D.map(x=>x.name)].map((n,i)=>`<button data-go="${i-1}" class="${i-1===loc?'on':''}">${esc(n)}</button>`).join('');
+ $('nav').innerHTML=['Stock THS Adam Malik',...D.map(x=>x.name)].map((n,i)=>lihat&&!n.startsWith('BK ')?'':`<button data-go="${i-1}" class="${i-1===loc?'on':''}">${esc(n)}</button>`).join('');
  $('title').textContent=l?'Stock '+l.name:'Stock THS Adam Malik';
  $('per').textContent=l?tglBawah(l):samePeriod()?tglBawah(D[0]):'Tanggal berbeda antar sheet';
  $('src').textContent=`Sumber: Spreadsheet Stock THS Adam Malik (${l?l.rows.length:sum(D,x=>x.rows.length)} baris barang)`;
- $('sub').innerHTML=l?['Laporan','Opname','HPS'].map(v=>`<button data-v="${v}" class="${v===view?'on':''}">${v}</button>`).join(''):'';
+ $('sub').innerHTML=l?(lihat?['HPS']:['Laporan','Opname','HPS']).map(v=>`<button data-v="${v}" class="${v===view?'on':''}">${v}</button>`).join(''):'';
  const y=scrollY;
- $('top').innerHTML=ringkas();$('main').innerHTML=!l?dash():{Laporan:laporan,Opname:opname,HPS:hps}[view](l);
+ $('top').innerHTML=lihat?'':ringkas();$('main').innerHTML=!l?dash():{Laporan:laporan,Opname:opname,HPS:hps}[view](l);
  if(l&&view==='Opname')upd(l);kunci();if(pop)isiPop();scrollTo(0,y)}
 document.addEventListener('click',e=>{const t=e.target;
  if(t.dataset.go!==undefined){loc=Number(t.dataset.go);render()}else if(t.dataset.j){S['j|'+D[loc].name+pk(D[loc])]=t.dataset.j;save();render()}else if(t.dataset.v){view=t.dataset.v;render()}else if(t.id==='rl')load();else if(t.id==='xp')run(t,exportPDF);else if(t.id==='xx')run(t,exportExcel);
@@ -759,7 +763,7 @@ function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpper
  return{sheet:'HPS',catatan:catatanHps(l),land:false,title:[],label:'',kop:false,widths:[5,21,36,7,16,28],
  blocks:[bl('STOCK PART '+t,l.part),...(l.bahan.length?[bl('STOCK BAHAN '+t,l.bahan)]:[])],boxed:true,cols:[[1,2],[3,3],[4,5],[6,6]],
  signs:[['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].map(r=>({head:r,name:val('h|'+l.name+'|'+r+pk(l))}))],
- after:val('u|'+l.name+pk(l))||'Update : ......................... 2026'}}
+ after:'Update : '+(tglUpd(l)||'......................... 2026')}}
 const semua=()=>peran==='master'&&$('xs').value==='semua';
 const tabIni=()=>view==='Opname'&&jenis(D[loc])==='st'?'Serah Terima':view;
 const fileName=ext=>'Stock THS Adam Malik - '+(semua()?'Semua Tab':loc<0?'Ringkasan':D[loc].name+' - '+tabIni())+'.'+ext;
