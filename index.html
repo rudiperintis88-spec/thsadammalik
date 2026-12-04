@@ -39,8 +39,8 @@ body.terkunci>nav,body.terkunci>.wrap{display:none}
 #masuk{width:100%;height:55px;background:#2b4bd6;border-color:#2b4bd6;color:#fff;font-size:20px}
 #salah{color:#c62828;min-height:20px;margin:12px 0 0}
 .akun{display:flex;justify-content:flex-end;gap:10px;align-items:center;color:#6b7079;padding-top:14px}.akun button{padding:6px 12px}
-body.baca input.q{background:#f1f3f6}body.baca input[data-k]::placeholder{color:transparent}
-body.baca #bk,body.baca #rs,body.baca label.btn{display:none}.klik:hover,.klik:focus{border-color:#2749d6;box-shadow:0 4px 14px #2749d633}
+body.baca input.q{background:#f1f3f6}body.baca input[data-k]:not(.upd)::placeholder{color:transparent}
+#xs{font:inherit;border:1px solid #e2e5ea;border-radius:8px;padding:6px 10px;background:#fff;color:#17191f}body.baca #xs,body.baca #bk,body.baca #rs,body.baca label.btn{display:none}.klik:hover,.klik:focus{border-color:#2749d6;box-shadow:0 4px 14px #2749d633}
 #ov{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}#ov.buka{display:flex}
 #box{background:#fff;border-radius:14px;width:min(1150px,100%);max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
 .mh{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:16px 20px;border-bottom:1px solid #e2e5ea}.mh b{font-size:18px}
@@ -64,10 +64,10 @@ input.q{background:#fff2cc;text-align:right;min-width:64px;border-radius:4px;pad
 <div class="pw"><input id="sandi" type="password" placeholder="Password" aria-label="Password" required><button type="button" id="mata" aria-label="Tampilkan password"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <button id="masuk" type="submit">Masuk</button><p id="salah" role="alert"></p></form></div>
 <nav id="nav"></nav><div class="wrap">
-<div class="akun"><span id="siapa"></span><button id="keluar">Keluar</button></div>
+<div class="akun"><button id="keluar">Keluar</button></div>
 <div class="head"><div><h1 id="title"></h1><div id="per"></div></div>
 <div class="right"><div class="sink"><span class="ik" aria-hidden="true"></span><span id="st"></span><button id="rl"><span class="ik" aria-hidden="true"></span>Refresh</button></div><div id="src" style="margin-top:10px"></div></div></div>
-<div class="tools"><div class="sub" id="sub"></div><div><button id="xp">Export PDF</button><button id="xx">Export Excel</button></div></div>
+<div class="tools"><div class="sub" id="sub"></div><div><select id="xs" aria-label="Pilihan export"><option value="ini">Tab ini saja</option><option value="semua">Semua tab</option></select><button id="xp">Export PDF</button><button id="xx">Export Excel</button></div></div>
 <div id="ov"><div id="box" role="dialog" aria-modal="true"><div class="mh"><b id="mj"></b><button id="mx">Tutup &#10005;</button></div><div class="mt" id="mt"></div><div id="mb"></div></div></div>
 <div id="top"></div><main id="main"></main></div>
 <script>/** @license
@@ -566,7 +566,9 @@ function apply(l,t){const a=csv(t),first=r=>(r[0]||'').trim();
 const KEY='stockTHS-0825';let S={},stored=true;
 try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){stored=false}
 let peran=null;
-const save=()=>{if(peran!=='master')return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){stored=false}};
+const bolehIsi=k=>peran==='master'||(peran==='baca'&&k.startsWith('u|'));
+// akses lihat hanya boleh menyimpan tanggal update HPS; isian lain di browser tidak disentuh
+const save=k=>{if(!peran||(peran!=='master'&&!(k&&bolehIsi(k))))return;try{let x=S;if(peran!=='master'){x=JSON.parse(localStorage.getItem(KEY))||{};x[k]=S[k]}localStorage.setItem(KEY,JSON.stringify(x))}catch(e){stored=false}};
 let loc=-1,view='Laporan';
 const $=id=>document.getElementById(id);
 let busy=false,synced=null,sig=null,pending=false;
@@ -703,7 +705,7 @@ function upd(l){if(jenis(l)==='st'){const a=stData(l);a.forEach((x,i)=>{const c=
 function hps(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpperCase();
  const tb=(title,rows)=>rows.length?`<h2>${title}</h2><table class="hps"><thead><tr>${['No','Part Number','Part Name','Qty','Price','Type'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td${l.rows.some(y=>y[0]===r[0]&&berubahHps(l,y))?' class="ubah"':''}><div class="rp"><span>Rp</span><span>${f(hargaHps(l,r))}</span></div></td><td style="min-width:190px"><input data-k="ty|${esc(r[0])}" value="${esc(tipe(r))}" placeholder="ketik type"></td></tr>`).join('')}</tbody></table>`:'';
  const R=['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'];
- return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${r}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td>${field('h|'+l.name+'|'+r+pk(l),'ketik nama')}</td>`).join('')}</tr></table><div style="margin-left:auto;width:240px">${field('u|'+l.name+pk(l),'Update : tanggal ...')}</div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
+ return infoHarga(l)+tb('STOCK PART '+t,l.part)+tb('STOCK BAHAN '+t,l.bahan)+`<table class="box" style="margin-top:14px"><tr>${R.map(r=>`<th style="background:#fff">${r}</th>`).join('')}</tr><tr class="sp">${'<td></td>'.repeat(4)}</tr><tr>${R.map(r=>`<td>${field('h|'+l.name+'|'+r+pk(l),'ketik nama')}</td>`).join('')}</tr></table><div style="margin-left:auto;width:240px">${field('u|'+l.name+pk(l),'Update : tanggal ...','nm upd')}</div>${catatanHps(l)?`<p style="text-align:right"><i>${catatanHps(l)}</i></p>`:''}`}
 const samePeriod=()=>D.every(l=>l.period===D[0].period);
 // judul halaman hanya menampilkan tanggal paling bawah (dd/mm/yyyy); laporan tetap memakai periode lengkap
 const tglBawah=l=>{const m=l.period.match(/s\/d (\d{2}-\w{3}-\d{4})$/);return m?'Per: '+m[1]:l.period};
@@ -720,7 +722,7 @@ function render(){
 document.addEventListener('click',e=>{const t=e.target;
  if(t.dataset.go!==undefined){loc=Number(t.dataset.go);render()}else if(t.dataset.j){S['j|'+D[loc].name+pk(D[loc])]=t.dataset.j;save();render()}else if(t.dataset.v){view=t.dataset.v;render()}else if(t.id==='rl')load();else if(t.id==='xp')run(t,exportPDF);else if(t.id==='xx')run(t,exportExcel);
  else if(t.id==='bk'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='cadangan-opname-THS.json';a.click()}});
-document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||peran!=='master')return;S[t.dataset.k]=t.value;save();if(t.dataset.i!==undefined){upd(D[loc]);$('top').innerHTML=ringkas()}});
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset.k||!bolehIsi(t.dataset.k))return;S[t.dataset.k]=t.value;save(t.dataset.k);if(t.dataset.i!==undefined){upd(D[loc]);$('top').innerHTML=ringkas()}});
 document.addEventListener('change',async e=>{if(peran!=='master'||e.target.id!=='rs'||!e.target.files[0])return;
  try{Object.assign(S,JSON.parse(await e.target.files[0].text()));save();render()}catch(x){alert('File cadangan tidak bisa dibaca')}});
 // ---- export: satu spesifikasi dipakai untuk PDF dan Excel
@@ -758,11 +760,21 @@ function specHPS(l){const t=l.name.startsWith('BK')?'HPS '+l.name:l.name.toUpper
  blocks:[bl('STOCK PART '+t,l.part),...(l.bahan.length?[bl('STOCK BAHAN '+t,l.bahan)]:[])],boxed:true,cols:[[1,2],[3,3],[4,5],[6,6]],
  signs:[['TEKNISI HPS','KOORDINATOR HPS','PARTMAN','PETUGAS GUDANG BAHAN'].map(r=>({head:r,name:val('h|'+l.name+'|'+r+pk(l))}))],
  after:val('u|'+l.name+pk(l))||'Update : ......................... 2026'}}
-const fileName=ext=>('Stock THS Adam Malik - '+(loc<0?'Ringkasan':D[loc].name+(ext==='pdf'?' - '+(view==='Opname'&&jenis(D[loc])==='st'?'Serah Terima':view):''))+'.'+ext);
+const semua=()=>peran==='master'&&$('xs').value==='semua';
+const tabIni=()=>view==='Opname'&&jenis(D[loc])==='st'?'Serah Terima':view;
+const fileName=ext=>'Stock THS Adam Malik - '+(semua()?'Semua Tab':loc<0?'Ringkasan':D[loc].name+' - '+tabIni())+'.'+ext;
+const nm=(l,v)=>(l.name+' - '+v).replace('Display Adam Malik','Display AdamMalik').slice(0,31);
+const FN=[specLaporan,specOpname,specHPS];
+function daftar(){const satu=(l,fn)=>{const sp=fn(l);return[sp,nm(l,sp.sheet)]},ring=()=>[specDash(),'Stock THS Adam Malik'];
+ if(semua())return[ring(),...D.flatMap(l=>FN.map(fn=>satu(l,fn)))];
+ return[loc<0?ring():satu(D[loc],{Laporan:specLaporan,Opname:specOpname,HPS:specHPS}[view])]}
 function download(data,name,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
 async function run(btn,fn){btn.disabled=true;try{await fn()}catch(e){alert('Export gagal: '+e.message)}btn.disabled=false}
-function exportPDF(){const sp=loc<0?specDash():{Laporan:specLaporan,Opname:specOpname,HPS:specHPS}[view](D[loc]);
- const doc=new jspdf.jsPDF({orientation:sp.land?'landscape':'portrait',unit:'mm',format:'a4'});
+function exportPDF(){const list=daftar().map(x=>x[0]),arah=sp=>sp.land?'landscape':'portrait';
+ const doc=new jspdf.jsPDF({orientation:arah(list[0]),unit:'mm',format:'a4'});
+ list.forEach((sp,i)=>{if(i)doc.addPage('a4',arah(sp));halaman(doc,sp)});
+ download(doc.output('arraybuffer'),fileName('pdf'),'application/pdf')}
+function halaman(doc,sp){
  const W=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=8;let y=12;
  const text=(t,x,size=9,bold=false,align='left')=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.text(String(t),x,y,{align})};
  if(sp.kop!==false){KOP.forEach(k=>{text(k,M,9,true);y+=4});y+=2}
@@ -785,8 +797,7 @@ function exportPDF(){const sp=loc<0?specDash():{Laporan:specLaporan,Opname:specO
   text(sp.date,W-M,8,false,'right');y+=6;
   sp.signs.forEach(row=>{need(28);const y0=y;row.forEach((s,i)=>{if(!s)return;const[a,b]=span(sp.cols[i]),m=(a+b)/2;y=y0;text(s.head,m,8,false,'center');y=y0+18;text('( '+(s.name||'......................')+' )',m,8,false,'center');y+=4;text(s.role,m,8,false,'center')});y=y0+29})}
  if(sp.boxed){need(36);sp.signs[0].forEach((s,i)=>{const[a,b]=span(sp.cols[i]),y0=y;doc.setLineWidth(.15);doc.rect(a,y0,b-a,6);doc.rect(a,y0+6,b-a,18);doc.rect(a,y0+24,b-a,6);
-   y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right');if(sp.catatan){y+=4;text(sp.catatan,W-M,7.5,false,'right')}}
- download(doc.output('arraybuffer'),fileName('pdf'),'application/pdf')}
+   y=y0+4;text(s.head,(a+b)/2,7.5,true,'center');y=y0+28;text(s.name,(a+b)/2,7.5,true,'center');y=y0});y+=34;text(sp.after,W-M,7.5,false,'right');if(sp.catatan){y+=4;text(sp.catatan,W-M,7.5,false,'right')}}}
 function addSheet(wb,sp,name){
  const ws=wb.addWorksheet(name,{pageSetup:{paperSize:9,orientation:sp.land?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.3,right:.3,top:.4,bottom:.4,header:0,footer:0}}});
  const n=sp.widths.length;sp.widths.forEach((w,i)=>ws.getColumn(i+1).width=w);
@@ -818,14 +829,12 @@ function addSheet(wb,sp,name){
  if(sp.boxed){sp.signs[0].forEach((s,i)=>{const[a,b]=g(i);put(r,a,b,s.head,{box:true,bold:true,align:'center'});put(r+1,a,b,null,{box:true,r2:r+4});put(r+5,a,b,s.name||null,{box:true,bold:true,align:'center'})});
   put(r+6,5,n,sp.after,{align:'right'});if(sp.catatan)put(r+7,3,n,sp.catatan,{align:'right'})}}
 async function exportExcel(){const wb=new ExcelJS.Workbook();
- const nm=(l,v)=>(l.name+' - '+v).replace('Display Adam Malik','Display AdamMalik').slice(0,31);
- const add=l=>[specLaporan,specOpname,specHPS].forEach(fn=>{const sp=fn(l);addSheet(wb,sp,nm(l,sp.sheet))});
- if(loc<0){addSheet(wb,specDash(),'Stock THS Adam Malik');D.forEach(add)}else add(D[loc]);
+ daftar().forEach(([sp,n])=>addSheet(wb,sp,n));
  download(await wb.xlsx.writeBuffer(),fileName('xlsx'),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 
 // ---- login. Password disimpan sebagai sidik (hash), bukan teks asli
 const SANDI={'b5882c79f5b9928cad389b876af3eaa95737961538cd5b40069f80ab62e666d8':'master','a23cff797dba6da4bb4797724c306c2dc6b3a97198e3d8df501506eef83e94fe':'baca'};
-function kunci(){if(peran==='master')return;$('main').querySelectorAll('input[data-k],textarea').forEach(x=>x.readOnly=true)}
+function kunci(){if(peran==='master')return;$('main').querySelectorAll('input[data-k],textarea').forEach(x=>x.readOnly=!bolehIsi(x.dataset.k||''))}
 $('mata').onclick=()=>{$('sandi').type=$('sandi').type==='password'?'text':'password'};
 $('keluar').onclick=()=>location.reload();
 $('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
@@ -833,7 +842,6 @@ $('fl').onsubmit=async e=>{e.preventDefault();if(peran)return;
   if(!SANDI[h]){$('salah').textContent='Password salah';$('sandi').select();return}
   peran=SANDI[h]}catch(x){$('salah').textContent='Browser ini tidak mendukung login. Buka dengan Chrome atau Edge.';return}
  $('sandi').value='';document.body.classList.remove('terkunci');document.body.classList.toggle('baca',peran!=='master');
- $('siapa').textContent=$('nama').value.trim()+(peran==='master'?' · Bisa isi dan edit':' · Hanya lihat laporan');
  render();load();setInterval(load,120000)};
 $('nama').focus();
 </script></body></html>
